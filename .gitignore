@@ -1,0 +1,9 @@
+# Binary
+PicturePicker
+PicturePicker.app/
+
+# Build artifacts
+Icon.png
+
+# Go
+vendor/
