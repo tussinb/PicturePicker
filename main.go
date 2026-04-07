@@ -38,33 +38,6 @@ var imageExts = map[string]bool{
 	".bmp": true, ".tiff": true, ".tif": true, ".webp": true,
 }
 
-// tappableImage is an image you can click.
-type tappableImage struct {
-	widget.BaseWidget
-	img   *canvas.Image
-	onTap func()
-}
-
-func newTappableImage(img *canvas.Image, onTap func()) *tappableImage {
-	t := &tappableImage{img: img, onTap: onTap}
-	t.ExtendBaseWidget(t)
-	return t
-}
-
-func (t *tappableImage) Tapped(_ *fyne.PointEvent)            { t.onTap() }
-func (t *tappableImage) TappedSecondary(_ *fyne.PointEvent)   {}
-func (t *tappableImage) CreateRenderer() fyne.WidgetRenderer  { return &tappableImageRenderer{t: t} }
-
-type tappableImageRenderer struct{ t *tappableImage }
-
-func (r *tappableImageRenderer) Layout(size fyne.Size) {
-	r.t.img.Resize(size)
-	r.t.img.Move(fyne.NewPos(0, 0))
-}
-func (r *tappableImageRenderer) MinSize() fyne.Size           { return fyne.NewSize(1, 1) }
-func (r *tappableImageRenderer) Refresh()                     { r.t.img.Refresh() }
-func (r *tappableImageRenderer) Objects() []fyne.CanvasObject { return []fyne.CanvasObject{r.t.img} }
-func (r *tappableImageRenderer) Destroy()                     {}
 
 type picker struct {
 	win         fyne.Window
@@ -373,9 +346,10 @@ func (p *picker) makeTile(fname string) fyne.CanvasObject {
 	imgWidget := canvas.NewImageFromImage(thumb)
 	imgWidget.FillMode = canvas.ImageFillContain
 
-	tappable := newTappableImage(imgWidget, func() {
+	pickBtn := widget.NewButton("", func() {
 		p.togglePick(fname)
 	})
+	pickBtn.Importance = widget.LowImportance
 
 	zoomBtn := widget.NewButtonWithIcon("", theme.ZoomInIcon(), func() {
 		p.showFull(fpath)
@@ -386,7 +360,7 @@ func (p *picker) makeTile(fname string) fyne.CanvasObject {
 		nil, nil, nil,
 	)
 
-	imgStack := container.NewStack(tappable, zoomOverlay)
+	imgStack := container.NewStack(imgWidget, pickBtn, zoomOverlay)
 
 	if isPicked {
 		border := canvas.NewRectangle(color.Transparent)
